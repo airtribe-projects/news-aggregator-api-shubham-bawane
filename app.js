@@ -16,8 +16,10 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Mount routes
+// Mount routes for both the assignment contract and the legacy /users namespace
+app.use('/', authRoutes);
 app.use('/users', authRoutes);
+app.use('/', verifyToken, preferencesRoutes);
 app.use('/users', verifyToken, preferencesRoutes);
 
 // News routes (protected)

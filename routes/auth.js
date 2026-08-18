@@ -7,11 +7,10 @@ const store = require('../store/dataStore');
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 /**
- * POST /users/signup
- * Register a new user
- * Body: { name, email, password, preferences: [] }
+ * Shared registration handler used by both the assignment-required
+ * root-level route and the legacy /users variant.
  */
-router.post('/signup', async (req, res) => {
+const registerUser = async (req, res) => {
     try {
         const { name, email, password, preferences } = req.body;
 
@@ -39,13 +38,23 @@ router.post('/signup', async (req, res) => {
         };
 
         store.addUser(newUser);
-        res.status(200).json({ message: 'User registered successfully' });
+        return res.status(200).json({ message: 'User registered successfully' });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        return res.status(500).json({ error: error.message });
     }
-});
+};
 
 /**
+ * POST /register
+ * POST /users/signup
+ * Register a new user
+ * Body: { name, email, password, preferences: [] }
+ */
+router.post('/register', registerUser);
+router.post('/signup', registerUser);
+
+/**
+ * POST /login
  * POST /users/login
  * Authenticate user and generate JWT token
  * Body: { email, password }
@@ -79,9 +88,9 @@ router.post('/login', async (req, res) => {
             { expiresIn: '7d' }
         );
 
-        res.status(200).json({ token });
+        return res.status(200).json({ token });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        return res.status(500).json({ error: error.message });
     }
 });
 

@@ -2,30 +2,19 @@ const express = require('express');
 const router = express.Router();
 const store = require('../store/dataStore');
 
-/**
- * GET /users/preferences
- * Get the current user's news preferences
- * Requires: Valid JWT token in Authorization header
- */
-router.get('/preferences', (req, res) => {
+const getPreferencesHandler = (req, res) => {
     try {
         const user = store.getUserById(req.user.id);
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
         }
-        res.status(200).json({ preferences: user.preferences });
+        return res.status(200).json({ preferences: user.preferences });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        return res.status(500).json({ error: error.message });
     }
-});
+};
 
-/**
- * PUT /users/preferences
- * Update the current user's news preferences
- * Requires: Valid JWT token in Authorization header
- * Body: { preferences: [] }
- */
-router.put('/preferences', (req, res) => {
+const updatePreferencesHandler = (req, res) => {
     try {
         const { preferences } = req.body;
 
@@ -39,10 +28,29 @@ router.put('/preferences', (req, res) => {
         }
 
         store.updateUser(req.user.id, { preferences });
-        res.status(200).json({ message: 'Preferences updated successfully', preferences });
+        return res.status(200).json({ message: 'Preferences updated successfully', preferences });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        return res.status(500).json({ error: error.message });
     }
-});
+};
+
+/**
+ * GET /preferences
+ * GET /users/preferences
+ * Get the current user's news preferences
+ * Requires: Valid JWT token in Authorization header
+ */
+router.get('/preferences', getPreferencesHandler);
+router.get('/users/preferences', getPreferencesHandler);
+
+/**
+ * PUT /preferences
+ * PUT /users/preferences
+ * Update the current user's news preferences
+ * Requires: Valid JWT token in Authorization header
+ * Body: { preferences: [] }
+ */
+router.put('/preferences', updatePreferencesHandler);
+router.put('/users/preferences', updatePreferencesHandler);
 
 module.exports = router;
